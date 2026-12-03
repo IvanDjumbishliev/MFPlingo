@@ -11,9 +11,10 @@ import {
 import { addDays, startOfMonth } from 'date-fns';
 
 import type { Photo } from '../types';
-import { dayKey, endOfDay, startOfDay } from './date';
+import { dayKey, endOfDay, fromDayKey, startOfDay } from './date';
 
 const MAX_DAY_PHOTOS = 400;
+const MAX_MULTI_DAY_PHOTOS = 1200;
 
 export async function getPhotoAccess(request = false): Promise<PermissionResponse> {
   let permission = await getPermissionsAsync(false, ['photo']);
@@ -57,6 +58,16 @@ export async function getPhotosForDay(date: Date): Promise<Photo[]> {
     .exeForMetadata();
 
   return metadata.map(toPhoto);
+}
+
+/** Photos from several selected days, newest first. */
+export async function getPhotosForDays(days: string[]): Promise<Photo[]> {
+  const unique = [...new Set(days)].slice(0, 14);
+  if (unique.length === 0) return [];
+
+  const groups = await Promise.all(unique.map((key) => getPhotosForDay(fromDayKey(key))));
+  const photos = groups.flat().slice(0, MAX_MULTI_DAY_PHOTOS);
+  return photos.sort((a, b) => (b.creationTime ?? 0) - (a.creationTime ?? 0));
 }
 
 export async function getPhotoCountsForMonth(month: Date): Promise<Record<string, number>> {

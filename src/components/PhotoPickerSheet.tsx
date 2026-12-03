@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { format } from 'date-fns';
 import { Image } from 'expo-image';
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
@@ -99,6 +100,13 @@ export function PhotoPickerSheet({
                   cachePolicy="memory-disk"
                 />
                 <View style={[styles.cellShade, selected && styles.cellShadeSelected]} />
+                {item.creationTime ? (
+                  <View style={styles.dayPill}>
+                    <Text style={styles.dayPillText}>
+                      {format(new Date(item.creationTime), 'MMM d')}
+                    </Text>
+                  </View>
+                ) : null}
                 {selected ? (
                   <View style={styles.orderBadge}>
                     <Text style={styles.orderText}>{order + 1}</Text>
@@ -162,6 +170,20 @@ const styles = StyleSheet.create({
   },
   cellShadeSelected: {
     backgroundColor: 'rgba(23,20,15,0.18)',
+  },
+  dayPill: {
+    position: 'absolute',
+    left: 5,
+    bottom: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: 'rgba(23,20,15,0.55)',
+  },
+  dayPillText: {
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    color: colors.white,
   },
   orderBadge: {
     position: 'absolute',

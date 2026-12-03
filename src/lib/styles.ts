@@ -33,6 +33,14 @@ export const STYLES: StoryStyle[] = [
     ink: '#17140F',
     font: 'sans',
   },
+  {
+    id: 'collage',
+    name: 'Cut & Paste',
+    tagline: 'Torn paper, tape & chaos',
+    palette: ['#F7EDE0', '#2B2118', '#E4573D'],
+    ink: '#2B2118',
+    font: 'hand',
+  },
 ];
 
 const DESIGN_NAMES: Record<StyleId, string[]> = {
@@ -40,6 +48,7 @@ const DESIGN_NAMES: Record<StyleId, string[]> = {
   film: ['Contact Sheet', 'The Strip', 'After Dark'],
   scrapbook: ['Polaroids', 'Taped Up', 'Pocket Page'],
   minimal: ['Date First', 'Full Bleed', 'Quiet Grid'],
+  collage: ['Scrap Pile', 'Cutouts', 'Torn Diary'],
 };
 
 export const styleById = (id: StyleId) => STYLES.find((style) => style.id === id) ?? STYLES[0];

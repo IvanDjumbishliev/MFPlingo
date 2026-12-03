@@ -15,11 +15,11 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { StoryCanvas } from '../components/story/StoryCanvas';
 import { Button } from '../components/ui/Button';
-import { longDate } from '../lib/date';
+import { fromDayKey, longDate } from '../lib/date';
 import { orderPhotos } from '../lib/order';
 import { designsForStyle, STYLES, styleById } from '../lib/styles';
 import type { Photo, StoryData } from '../types';
-import { useAppStore } from '../store';
+import { primaryDay, useAppStore } from '../store';
 import { colors, fonts, radius } from '../theme';
 
 export default function DesignsScreen() {
@@ -29,7 +29,7 @@ export default function DesignsScreen() {
 
   const dayPhotos = useAppStore((state) => state.dayPhotos);
   const selectedIds = useAppStore((state) => state.selectedIds);
-  const selectedDay = useAppStore((state) => state.selectedDay);
+  const selectedDays = useAppStore((state) => state.selectedDays);
   const styleId = useAppStore((state) => state.styleId);
   const variant = useAppStore((state) => state.variant);
   const caption = useAppStore((state) => state.caption);
@@ -55,14 +55,11 @@ export default function DesignsScreen() {
   const page = Math.max(0, Math.min(variant, designs.length - 1));
   const active = designs[page];
   const style = styleById(styleId);
-  const date = useMemo(() => {
-    const [year, month, day] = selectedDay.split('-').map(Number);
-    return new Date(year, month - 1, day);
-  }, [selectedDay]);
+  const date = useMemo(() => fromDayKey(primaryDay(selectedDays)), [selectedDays]);
 
   const data: StoryData = useMemo(
-    () => ({ photos, date, caption, handle, showHandle, seed }),
-    [photos, date, caption, handle, showHandle, seed],
+    () => ({ photos, days: selectedDays, date, caption, handle, showHandle, seed }),
+    [photos, selectedDays, date, caption, handle, showHandle, seed],
   );
 
   const pageWidth = width;
@@ -120,7 +117,10 @@ export default function DesignsScreen() {
           </Pressable>
           <View style={styles.headerCenter}>
             <Text style={styles.headerTitle}>Your designs</Text>
-            <Text style={styles.headerSub}>{longDate(date)}</Text>
+            <Text style={styles.headerSub}>
+              {longDate(date)}
+              {selectedDays.length > 1 ? ` · ${selectedDays.length} days` : ''}
+            </Text>
           </View>
           <Pressable
             onPress={() => {

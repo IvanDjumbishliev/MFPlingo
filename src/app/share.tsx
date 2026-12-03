@@ -21,7 +21,7 @@ import { ProfileSheet } from '../components/ProfileSheet';
 import { StoryCanvas } from '../components/story/StoryCanvas';
 import { Button } from '../components/ui/Button';
 import { captureStory } from '../lib/capture';
-import { longDate } from '../lib/date';
+import { fromDayKey, longDate } from '../lib/date';
 import { saveStoryToLibrary } from '../lib/media';
 import { orderPhotos } from '../lib/order';
 import {
@@ -31,7 +31,7 @@ import {
 } from '../lib/share';
 import { styleById } from '../lib/styles';
 import type { Photo, StoryData } from '../types';
-import { useAppStore } from '../store';
+import { primaryDay, useAppStore } from '../store';
 import { colors, fonts, radius } from '../theme';
 
 type Busy = 'instagram' | 'save' | 'more' | null;
@@ -46,7 +46,7 @@ export default function ShareScreen() {
 
   const dayPhotos = useAppStore((state) => state.dayPhotos);
   const selectedIds = useAppStore((state) => state.selectedIds);
-  const selectedDay = useAppStore((state) => state.selectedDay);
+  const selectedDays = useAppStore((state) => state.selectedDays);
   const styleId = useAppStore((state) => state.styleId);
   const variant = useAppStore((state) => state.variant);
   const caption = useAppStore((state) => state.caption);
@@ -72,14 +72,11 @@ export default function ShareScreen() {
 
   const photoKey = useMemo(() => photos.map((photo) => photo.id).join('|'), [photos]);
 
-  const date = useMemo(() => {
-    const [year, month, day] = selectedDay.split('-').map(Number);
-    return new Date(year, month - 1, day);
-  }, [selectedDay]);
+  const date = useMemo(() => fromDayKey(primaryDay(selectedDays)), [selectedDays]);
 
   const data: StoryData = useMemo(
-    () => ({ photos, date, caption, handle, showHandle, seed }),
-    [photos, date, caption, handle, showHandle, seed],
+    () => ({ photos, days: selectedDays, date, caption, handle, showHandle, seed }),
+    [photos, selectedDays, date, caption, handle, showHandle, seed],
   );
 
   const style = styleById(styleId);
@@ -178,6 +175,7 @@ export default function ShareScreen() {
             <Text style={styles.headerTitle}>Share your story</Text>
             <Text style={styles.headerSub}>
               {style.name} · {longDate(date)}
+              {selectedDays.length > 1 ? ` · ${selectedDays.length} days` : ''}
             </Text>
           </View>
           <Pressable

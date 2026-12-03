@@ -13,6 +13,11 @@ const DEFAULT_DAY = (() => {
 
 export const MAX_PHOTOS = 6;
 
+/** Day keys are YYYY-MM-DD, so sorting descending gives newest first. */
+export const normalizeDays = (days: string[]) => [...new Set(days)].filter(Boolean).sort().reverse();
+
+export const primaryDay = (days: string[]) => days[0] ?? DEFAULT_DAY;
+
 export const spreadSelection = (photos: Photo[], count = 4) => {
   if (photos.length <= count) return photos.map((photo) => photo.id);
   const step = (photos.length - 1) / (count - 1);
@@ -22,7 +27,8 @@ export const spreadSelection = (photos: Photo[], count = 4) => {
 };
 
 type AppState = {
-  selectedDay: string;
+  /** All chosen day keys (YYYY-MM-DD), newest first. */
+  selectedDays: string[];
   styleId: StyleId;
   variant: number;
   dayPhotos: Photo[];
@@ -31,7 +37,7 @@ type AppState = {
   handle: string;
   showHandle: boolean;
   seed: number;
-  setDay: (day: string) => void;
+  setDays: (days: string[]) => void;
   setDayPhotos: (photos: Photo[]) => void;
   togglePhoto: (id: string) => void;
   selectAll: () => void;
@@ -47,7 +53,7 @@ type AppState = {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      selectedDay: DEFAULT_DAY,
+      selectedDays: [DEFAULT_DAY],
       styleId: 'editorial',
       variant: 0,
       dayPhotos: [],
@@ -57,7 +63,10 @@ export const useAppStore = create<AppState>()(
       showHandle: true,
       seed: 1,
 
-      setDay: (selectedDay) => set({ selectedDay, selectedIds: [], dayPhotos: [] }),
+      setDays: (days) => {
+        const next = normalizeDays(days);
+        set({ selectedDays: next.length > 0 ? next : [DEFAULT_DAY], selectedIds: [], dayPhotos: [] });
+      },
 
       setDayPhotos: (dayPhotos) => {
         const available = new Set(dayPhotos.map((photo) => photo.id));

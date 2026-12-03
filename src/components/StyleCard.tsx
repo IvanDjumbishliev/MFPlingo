@@ -78,6 +78,20 @@ function MiniDesign({ style, photo }: { style: StoryStyle; photo?: Photo }) {
           <View style={[styles.minimalDot, { backgroundColor: accent }]} />
         </>
       ) : null}
+
+      {style.id === 'collage' ? (
+        <>
+          <View style={[styles.collageBack, { backgroundColor: accent }]} />
+          <View style={[styles.collagePhotoOne, { transform: [{ rotate: '-11deg' }] }]}>
+            {photo ? <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+          </View>
+          <View style={[styles.collagePhotoTwo, { transform: [{ rotate: '9deg' }] }]}>
+            {photo ? <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+          </View>
+          <View style={styles.collageTape} />
+          <Text style={[styles.collageNote, { backgroundColor: ink }]}>cut + paste</Text>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -212,4 +226,48 @@ const styles = StyleSheet.create({
   minimalPhoto: { width: '100%', height: 24, marginTop: 4, overflow: 'hidden' },
   minimalLine: { width: 24, height: 1, opacity: 0.4, marginTop: 5 },
   minimalDot: { position: 'absolute', right: 10, top: 10, width: 6, height: 6, borderRadius: 3 },
+
+  // Cut & Paste
+  collageBack: { position: 'absolute', width: 62, height: 72, left: 28, top: 20, transform: [{ rotate: '13deg' }] },
+  collagePhotoOne: {
+    position: 'absolute',
+    left: 8,
+    top: 14,
+    width: 56,
+    height: 66,
+    borderWidth: 3,
+    borderColor: '#FFFBF4',
+    ...softShadow,
+  },
+  collagePhotoTwo: {
+    position: 'absolute',
+    right: 8,
+    top: 34,
+    width: 50,
+    height: 58,
+    borderWidth: 3,
+    borderColor: '#FFFBF4',
+    transform: [{ rotate: '9deg' }],
+    ...softShadow,
+  },
+  collageTape: {
+    position: 'absolute',
+    width: 30,
+    height: 9,
+    left: 20,
+    top: 9,
+    transform: [{ rotate: '-13deg' }],
+    backgroundColor: 'rgba(255,250,236,0.78)',
+  },
+  collageNote: {
+    position: 'absolute',
+    left: 12,
+    bottom: 9,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    fontFamily: fonts.hand,
+    fontSize: 12,
+    color: '#FFFBF4',
+    transform: [{ rotate: '-4deg' }],
+  },
 });

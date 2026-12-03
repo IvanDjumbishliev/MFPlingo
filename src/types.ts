@@ -1,4 +1,4 @@
-export type StyleId = 'editorial' | 'film' | 'scrapbook' | 'minimal';
+export type StyleId = 'editorial' | 'film' | 'scrapbook' | 'minimal' | 'collage';
 
 export type Photo = {
   id: string;
@@ -10,6 +10,7 @@ export type Photo = {
 
 export type StoryData = {
   photos: Photo[];
+  days: string[];
   date: Date;
   caption: string;
   handle: string;

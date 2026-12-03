@@ -2,8 +2,8 @@
 
 Turn any day in your camera roll into an Instagram story.
 
-That Day reads your photo library, lets you pick a date and a handful of frames, and lays them
-out as a finished 1080×1920 story in one of four editorial styles. Pick the design you like,
+That Day reads your photo library, lets you pick one or several dates and a handful of frames,
+and lays them out as a finished 1080×1920 story in one of five styles. Pick the design you like,
 add a note and a handle, then hand it to Instagram's story composer.
 
 Everything happens on the device. No account, no server, no uploads.
@@ -61,10 +61,13 @@ the handoff being rejected.
 
 1. **Grant photo access.** The date picker works over your full library; limited access is
    supported, and you can add more photos later.
-2. **Pick a day.** The home screen opens on the nearest day with photos, offers quick dates,
-   and a calendar with dots for days that have photos.
-3. **Choose frames.** Up to six photos from that day; four are auto-selected across the day.
-4. **Pick a style.** Editorial, Film, Scrapbook or Minimal, each with three layouts.
+2. **Pick days.** The home screen opens on the nearest day with photos, offers quick dates,
+   and a scrollable calendar with dots for days that have photos. Tap several dates to gather
+   photos from all of them; the pinned **Use N days** button confirms the choice.
+3. **Choose frames.** Up to six photos from the selected days; four are auto-selected. The photo
+   picker shows each frame's date so you can mix days deliberately.
+4. **Pick a style.** Editorial, Film, Scrapbook, Minimal or Cut & Paste (a loose torn-paper
+   collage), each with three layouts.
 5. **Refine and share.** Add a caption and an optional `@handle`, preview the exact image, then
    send it to Instagram, save it to the library, or share it anywhere.
 
@@ -96,7 +99,7 @@ Text is configured in `app.json` via the `expo-media-library` plugin.
 src/
   app/                 Expo Router screens (home, designs, share)
   components/
-    story/             The four story designs + 9:16 canvas
+    story/             The five story designs + 9:16 canvas
     ui/                Button, bottom Sheet
     ...                Calendar, photo picker, profile, style card
   lib/

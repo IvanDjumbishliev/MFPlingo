@@ -33,11 +33,11 @@ import {
 import {
   findNearestPhotoDay,
   getPhotoAccess,
-  getPhotosForDay,
+  getPhotosForDays,
   manageLimitedAccess,
 } from '../lib/media';
 import { STYLES } from '../lib/styles';
-import { useAppStore } from '../store';
+import { primaryDay, useAppStore } from '../store';
 import type { Photo } from '../types';
 import { colors, fonts, radius, shadow, softShadow } from '../theme';
 
@@ -46,12 +46,12 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
-  const selectedDay = useAppStore((state) => state.selectedDay);
+  const selectedDays = useAppStore((state) => state.selectedDays);
   const dayPhotos = useAppStore((state) => state.dayPhotos);
   const styleId = useAppStore((state) => state.styleId);
   const handle = useAppStore((state) => state.handle);
   const selectedIds = useAppStore((state) => state.selectedIds);
-  const setDay = useAppStore((state) => state.setDay);
+  const setDays = useAppStore((state) => state.setDays);
   const setDayPhotos = useAppStore((state) => state.setDayPhotos);
   const setStyle = useAppStore((state) => state.setStyle);
   const togglePhoto = useAppStore((state) => state.togglePhoto);
@@ -61,7 +61,7 @@ export default function HomeScreen() {
   const [access, setAccess] = useState<PermissionResponse | null>(null);
   const [checking, setChecking] = useState(true);
   const [requesting, setRequesting] = useState(false);
-  const [loadedDay, setLoadedDay] = useState<string | null>(null);
+  const [loadedDays, setLoadedDays] = useState<string | null>(null);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -108,24 +108,25 @@ export default function HomeScreen() {
 
   const granted = access?.granted === true;
   const limited = access?.accessPrivileges === 'limited';
-  const loadingPhotos = granted && loadedDay !== selectedDay;
+  const daysKey = selectedDays.join(',');
+  const loadingPhotos = granted && loadedDays !== daysKey;
 
   useEffect(() => {
     if (!granted) return;
 
     let active = true;
-    const day = selectedDay;
+    const days = selectedDays;
 
-    getPhotosForDay(fromDayKey(day))
+    getPhotosForDays(days)
       .then(async (photos) => {
         if (!active) return;
         setPhotoError(null);
 
         if (photos.length === 0 && !bootstrapped.current) {
           bootstrapped.current = true;
-          const nearest = await findNearestPhotoDay(fromDayKey(day));
+          const nearest = await findNearestPhotoDay(fromDayKey(primaryDay(days)));
           if (nearest && active) {
-            setDay(dayKey(nearest));
+            setDays([dayKey(nearest)]);
             return;
           }
         }
@@ -135,17 +136,17 @@ export default function HomeScreen() {
       })
       .catch(() => {
         if (!active) return;
-        setPhotoError('We could not read photos from that day. Try another date.');
+        setPhotoError('We could not read photos from those days. Try another date.');
         setDayPhotos([]);
       })
       .finally(() => {
-        if (active) setLoadedDay(day);
+        if (active) setLoadedDays(days.join(','));
       });
 
     return () => {
       active = false;
     };
-  }, [granted, selectedDay, setDay, setDayPhotos]);
+  }, [granted, selectedDays, setDays, setDayPhotos]);
 
   const requestAccess = async () => {
     setRequesting(true);
@@ -170,8 +171,9 @@ export default function HomeScreen() {
     }
   };
 
-  const selectedDate = fromDayKey(selectedDay);
+  const selectedDate = fromDayKey(primaryDay(selectedDays));
   const selectedCount = selectedPhotos.length;
+  const multipleDays = selectedDays.length > 1;
   const initial = handle.trim().replace(/^@+/, '').charAt(0).toUpperCase();
   const previewWidth = Math.min(width - 92, 196);
 
@@ -267,8 +269,14 @@ export default function HomeScreen() {
             <View style={styles.dateCard}>
               <View style={styles.dateCardTop}>
                 <View>
-                  <Text style={styles.dateKicker}>THE DAY YOU PICKED</Text>
-                  <Text style={styles.dateRelative}>{relativeDayLabel(selectedDate)}</Text>
+                  <Text style={styles.dateKicker}>
+                    {multipleDays ? `THE ${selectedDays.length} DAYS YOU PICKED` : 'THE DAY YOU PICKED'}
+                  </Text>
+                  <Text style={styles.dateRelative}>
+                    {multipleDays
+                      ? `${longDate(selectedDate)} +${selectedDays.length - 1} more`
+                      : relativeDayLabel(selectedDate)}
+                  </Text>
                 </View>
                 <Pressable
                   onPress={() => setCalendarOpen(true)}
@@ -306,11 +314,11 @@ export default function HomeScreen() {
               <View style={styles.quickRow}>
                 {dates.map((item) => {
                   const key = dayKey(item.date);
-                  const active = key === selectedDay;
+                  const active = selectedDays.length === 1 && key === selectedDays[0];
                   return (
                     <Pressable
                       key={item.id}
-                      onPress={() => setDay(key)}
+                      onPress={() => setDays([key])}
                       style={[styles.quickChip, active && styles.quickChipActive]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
@@ -329,7 +337,9 @@ export default function HomeScreen() {
                 <Text style={styles.sectionKicker}>YOUR FRAMES</Text>
                 <Text style={styles.sectionTitle}>
                   {selectedCount > 0
-                    ? `${selectedCount} ${selectedCount === 1 ? 'photo' : 'photos'} in the story`
+                    ? `${selectedCount} ${selectedCount === 1 ? 'photo' : 'photos'} from ${
+                        selectedDays.length === 1 ? 'this day' : `${selectedDays.length} days`
+                      }`
                     : 'Choose your photos'}
                 </Text>
               </View>
@@ -359,9 +369,12 @@ export default function HomeScreen() {
                   <Ionicons name="calendar-outline" size={24} color={colors.muted} />
                 </View>
                 <View style={styles.emptyPhotosText}>
-                  <Text style={styles.emptyPhotosTitle}>No photos on this day</Text>
+                  <Text style={styles.emptyPhotosTitle}>
+                    No photos on {multipleDays ? 'these days' : 'this day'}
+                  </Text>
                   <Text style={styles.emptyPhotosBody}>
-                    Pick a day with photos, or one where the camera roll surprises you.
+                    Pick {multipleDays ? 'more days' : 'a day'} with photos, or one where the camera
+                    roll surprises you.
                   </Text>
                 </View>
                 <Button
@@ -487,9 +500,9 @@ export default function HomeScreen() {
 
       <CalendarSheet
         visible={calendarOpen}
-        selectedDay={selectedDay}
+        selectedDays={selectedDays}
         onClose={() => setCalendarOpen(false)}
-        onApply={setDay}
+        onApply={setDays}
       />
       <PhotoPickerSheet
         visible={pickerOpen}

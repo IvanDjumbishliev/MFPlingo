@@ -5,6 +5,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -23,6 +24,8 @@ type Props = {
   footer?: ReactNode;
   height?: number | `${number}%`;
   closeIcon?: boolean;
+  scrollable?: boolean;
+  onShow?: () => void;
 };
 
 export function Sheet({
@@ -34,6 +37,8 @@ export function Sheet({
   footer,
   height,
   closeIcon = true,
+  scrollable = false,
+  onShow,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
@@ -45,6 +50,7 @@ export function Sheet({
       animationType="fade"
       statusBarTranslucent
       onRequestClose={onClose}
+      onShow={onShow}
       presentationStyle="overFullScreen"
     >
       <View style={styles.root}>
@@ -81,7 +87,18 @@ export function Sheet({
               ) : null}
             </View>
           ) : null}
-          <View style={styles.content}>{children}</View>
+          {scrollable ? (
+            <ScrollView
+              style={styles.content}
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={styles.content}>{children}</View>
+          )}
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
       </View>
@@ -146,6 +163,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   footer: {
     paddingTop: 12,

@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { StoryData, StyleId } from '../../types';
+import { CollageDesign } from './CollageDesign';
 import { EditorialDesign } from './EditorialDesign';
 import { FilmDesign } from './FilmDesign';
 import { MinimalDesign } from './MinimalDesign';
@@ -25,6 +26,8 @@ export function StoryCanvas({ data, styleId, variant, width, style }: Props) {
       <ScrapbookDesign data={data} variant={variant} />
     ) : styleId === 'minimal' ? (
       <MinimalDesign data={data} variant={variant} />
+    ) : styleId === 'collage' ? (
+      <CollageDesign data={data} variant={variant} />
     ) : (
       <EditorialDesign data={data} variant={variant} />
     );
