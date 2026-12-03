@@ -40,9 +40,13 @@ export const toPhoto = (meta: {
   creationTime: meta.creationTime,
 });
 
+// `creationTime` is milliseconds since the epoch on both platforms in SDK 58
+// (Android passes MediaStore DATE_TAKEN through, iOS uses `millisecondsSince1970`),
+// even though the docs describe it as seconds. Query range filters also compare
+// against milliseconds.
 export async function getPhotosForDay(date: Date): Promise<Photo[]> {
-  const start = Math.floor(startOfDay(date).getTime() / 1000);
-  const end = Math.floor(endOfDay(date).getTime() / 1000);
+  const start = startOfDay(date).getTime();
+  const end = endOfDay(date).getTime();
 
   const metadata = await new Query()
     .eq(AssetField.MEDIA_TYPE, MediaType.IMAGE)
@@ -56,8 +60,8 @@ export async function getPhotosForDay(date: Date): Promise<Photo[]> {
 }
 
 export async function getPhotoCountsForMonth(month: Date): Promise<Record<string, number>> {
-  const start = Math.floor(startOfMonth(month).getTime() / 1000);
-  const end = Math.floor(addDays(startOfMonth(month), 32).getTime() / 1000);
+  const start = startOfMonth(month).getTime();
+  const end = addDays(startOfMonth(month), 32).getTime();
 
   const metadata = await new Query()
     .eq(AssetField.MEDIA_TYPE, MediaType.IMAGE)
@@ -69,7 +73,7 @@ export async function getPhotoCountsForMonth(month: Date): Promise<Record<string
   const counts: Record<string, number> = {};
   for (const item of metadata) {
     if (!item.creationTime) continue;
-    const key = dayKey(new Date(item.creationTime * 1000));
+    const key = dayKey(new Date(item.creationTime));
     counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
@@ -78,8 +82,8 @@ export async function getPhotoCountsForMonth(month: Date): Promise<Record<string
 /** Finds the closest day with photos within a 3 week window, else the latest day. */
 export async function findNearestPhotoDay(date: Date): Promise<Date | null> {
   const target = startOfDay(date).getTime();
-  const start = Math.floor(addDays(startOfDay(date), -21).getTime() / 1000);
-  const end = Math.floor(addDays(startOfDay(date), 22).getTime() / 1000);
+  const start = addDays(startOfDay(date), -21).getTime();
+  const end = addDays(startOfDay(date), 22).getTime();
 
   const metadata = await new Query()
     .eq(AssetField.MEDIA_TYPE, MediaType.IMAGE)
@@ -91,7 +95,7 @@ export async function findNearestPhotoDay(date: Date): Promise<Date | null> {
   let best: { date: Date; distance: number } | null = null;
   for (const item of metadata) {
     if (!item.creationTime) continue;
-    const candidate = startOfDay(new Date(item.creationTime * 1000));
+    const candidate = startOfDay(new Date(item.creationTime));
     const distance = Math.abs(candidate.getTime() - target);
     if (!best || distance < best.distance) best = { date: candidate, distance };
   }
@@ -104,7 +108,7 @@ export async function findNearestPhotoDay(date: Date): Promise<Date | null> {
     .limit(1)
     .exeForMetadata();
   const item = latest[0];
-  return item?.creationTime ? startOfDay(new Date(item.creationTime * 1000)) : null;
+  return item?.creationTime ? startOfDay(new Date(item.creationTime)) : null;
 }
 
 export async function saveStoryToLibrary(fileUri: string) {
